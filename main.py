@@ -17,31 +17,44 @@ font = pygame.font.Font(None, 48)                  # Default font, size 48, used
 clock = pygame.time.Clock()                        # Controls how fast the game loop runs
 
 # Load the two images the game needs.
-click_img = pygame.image.load("cookie.png")
+click_img = pygame.image.load("pete.png")
+click_img = pygame.transform.scale(click_img, (400,400))
 logo_img = pygame.image.load("Store.png")
+logo_img2 = pygame.image.load("Store copy.png")
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
-click_rect = click_img.get_rect(topleft=(150, 30))   # Pete sits near the top of the window
-logo_rect = logo_img.get_rect(topleft=(180, 540))    # Logo sits below the text
+click_rect = click_img.get_rect(topleft=(50, 0))    # Pete sits near the top of the window
+logo_rect = logo_img.get_rect(topleft=(100, 495))    # Logo sits below the text
+logo_rect2 = logo_img2.get_rect(topleft=(100,585))
 
 # === GAME VARIABLES ===
-score = 0     # How many points the player has earned
+score = 190     # How many points the player has earned
 ppc = 1       # Points Per Click, how much each click of Pete is worth
-cost = 100    # How much the next upgrade costs
+cost = 100
+costcps = 200   # How much the next upgrade costs
+cps = 0
+tick_counter = 0
 
 # === MAIN GAME LOOP ===
 # This loop runs over and over until the player closes the window.
 # Each pass through the loop is called a "frame".
 running = True
 while running:
-
     # --- Handle events (clicks, keys, closing the window) ---
     for event in pygame.event.get():
+        
         if event.type == pygame.QUIT:
-            running = False                        # Player clicked the X to close the window
+            running = False     
+                               # Player clicked the X to close the window
+        tick_counter += 1
+
+        if tick_counter > 60:
+            score += cps
+            tick_counter = 0
 
         if event.type == pygame.MOUSEBUTTONDOWN:
+            
             # Did the player click on Pete?
             # collidepoint checks if the mouse position is inside the rect.
             if click_rect.collidepoint(event.pos):
@@ -53,6 +66,11 @@ while running:
                 ppc = ppc + 1                      # Each click is now worth one more point
                 cost = int(cost * 1.5)             # Next upgrade costs 50 percent more
 
+            if logo_rect2.collidepoint(event.pos) and score >= costcps:
+                cps += 1
+                score -= costcps
+                
+
     # --- Draw everything to the screen ---
     # Always fill the background first, otherwise old frames stay visible.
     screen.fill((255, 255, 255))                   # White background. Colors are (Red, Green, Blue).
@@ -62,13 +80,16 @@ while running:
 
     # font.render turns a string into a text image. Then we blit it onto the screen.
     # The True means "smooth the edges". (0, 0, 0) is black.
-    screen.blit(font.render(f"Score: {score}", True, (0, 0, 0)), (200, 360))
-    screen.blit(font.render(f"PPC: {ppc}", True, (0, 0, 0)), (200, 410))
-    screen.blit(font.render(f"Upgrade: {cost}", True, (0, 0, 0)), (200, 460))
+    screen.blit(font.render(f"Score: {score}", True, (0, 0, 0)), (200, 400))
+    screen.blit(font.render(f"PPC: {ppc}", True, (0, 0, 0)), (200, 450))
+    screen.blit(font.render(f"Upgrade Clicker: {cost}", True, (0, 0, 0)), (100, 500))
+    screen.blit(font.render(f'upgrade Clicks Per Second: {costcps}', True, (0,0,0)), (50, 600))
 
     # Only show the logo (the upgrade button) when the player can afford it.
     if score >= cost:
         screen.blit(logo_img, logo_rect)
+    if score >= costcps:
+            screen.blit(logo_img, logo_rect2)
 
     # Tell PyGame to actually show everything we just drew this frame.
     pygame.display.flip()
